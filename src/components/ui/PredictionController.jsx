@@ -15,6 +15,7 @@ export const PredictionController = ({
     annotationOptions = [],
     annotationSize,
     onAnnotationSizeChange,
+    controlsFooter = null,
     className = "",
     mediaClassName = "",
 }) => {
@@ -86,6 +87,7 @@ export const PredictionController = ({
                             ) : null}
                         </section>
                     ) : null}
+                    {controlsFooter}
                 </div>
             )}
         />

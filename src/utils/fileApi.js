@@ -1,4 +1,4 @@
-export const sendFileToAPI = async (file, endpoint, fieldName = "image") => {
+export const sendFileToAPI = async (file, endpoint, fieldName = "image", responseParser) => {
     if (!file) return;
 
     const formData = new FormData();
@@ -14,7 +14,7 @@ export const sendFileToAPI = async (file, endpoint, fieldName = "image") => {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
-        const data = await response.json();
+        const data = responseParser ? await responseParser(response) : await response.json();
         return data;
     } catch (error) {
         console.error("Error sending file:", error);

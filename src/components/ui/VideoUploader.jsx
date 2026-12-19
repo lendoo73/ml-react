@@ -21,6 +21,7 @@ export const VideoUploader = ({
     formFields = {},
     validateFile,
     loadingLabel = "Uploading...",
+    responseParser,
 }) => {
     const [loading, setLoading] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -47,6 +48,14 @@ export const VideoUploader = ({
         if (!res.ok) {
             throw new Error(`HTTP ${res.status}: ${await res.text()}`);
         }
+        if (responseParser) {
+            return responseParser(res, {
+                onProgress: (value) => {
+                    setProgress(value);
+                    onProgressChange?.(value);
+                },
+            });
+        }
         const response = await res.json();
         if (response.job_id) {
             setProgress(0);
@@ -56,7 +65,7 @@ export const VideoUploader = ({
             });
         }
         return response;
-    }, [fieldName, formFields, onProgressChange, queryParams]);
+    }, [fieldName, formFields, onProgressChange, queryParams, responseParser]);
 
 
     const handleChange = useCallback(

@@ -25,6 +25,7 @@ export const ImageInputPanel = ({
     randomClassMatched,
     onRandomClassChange,
     loadingLabel,
+    responseParser,
 }) => {
     const [isFileLoading, setIsFileLoading] = useState(false);
     const [isUrlLoading, setIsUrlLoading] = useState(false);
@@ -45,6 +46,7 @@ export const ImageInputPanel = ({
                 endpoint={fileEndpoint}
                 fieldName={fileFieldName ?? model?.fileFieldName ?? "source"}
                 queryParams={queryParams ?? model?.urlQueryParams ?? {}}
+                responseParser={responseParser}
                 file={file}
                 onFileSelect={(nextFile) => {
                     setRandomClassInputKey((key) => key + 1);
@@ -66,6 +68,7 @@ export const ImageInputPanel = ({
                 endpoint={urlEndpoint}
                 queryParamName={queryParamName ?? model?.queryParamName ?? "img_url"}
                 queryParams={queryParams ?? model?.urlQueryParams ?? {}}
+                responseParser={responseParser}
                 inputId={`${model?.id ?? "model"}-image-url`}
                 onResult={onResult}
                 onLoadingChange={setIsUrlLoading}

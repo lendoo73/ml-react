@@ -11,6 +11,7 @@ import { AnnotationSizeControl } from "../../../components/ui/AnnotationSizeCont
 import { Checkbox } from "../../../components/ui/Checkbox.jsx";
 import { TrackingControls } from "../../../components/ui/TrackingControls.jsx";
 import { drawAnnotationLabel } from "../../../components/ui/drawAnnotationLabel.js";
+import { WebcamControlsFooter } from "../../../components/ui/WebcamControlsFooter.jsx";
 import { getAnnotationColor } from "../../../utils/getAnnotationColor.js";
 import { getOrientedBoxLabelGeometry } from "../../obb/utils/getOrientedBoxLabelGeometry.js";
 import { appendQueryParams } from "../../../utils/appendQueryParams.js";
@@ -527,17 +528,14 @@ export const WebcamPredictor = ({ model, isInstanceSegmentation = false, support
                         {tracking ? <Checkbox checked={showTrajectory} onChange={(event) => setShowTrajectory(event.target.checked)} className="mt-2 text-xs"><span>{t("ui.trajectory")}</span></Checkbox> : null}
                         <AnnotationSizeControl value={annotationSize} onChange={setAnnotationSize} />
                     </div>
-                    <div className="flex items-center gap-3">
-                        <button
-                            type="button"
-                            onClick={isRunning ? stopWebcam : startWebcam}
-                            disabled={isTransitioning}
-                            className="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-                        >
-                            {isRunning ? t("ui.webcamStop") : t("ui.webcamStart")}
-                        </button>
-                        {error ? <p className="text-sm text-red-600 dark:text-red-400" role="alert">{error}</p> : null}
-                    </div>
+                    <WebcamControlsFooter
+                        isRunning={isRunning}
+                        isTransitioning={isTransitioning}
+                        onClick={isRunning ? stopWebcam : startWebcam}
+                        startLabel={t("ui.webcamStart")}
+                        stopLabel={t("ui.webcamStop")}
+                        error={error}
+                    />
                     </div>
                 )}
             />

@@ -10,6 +10,7 @@ export const ClassSelector = ({
     onToggle,
     className = "",
     inline = false,
+    showCounts = true,
 }) => (
     <details open={inline || undefined} className={`${inline ? "static w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-gray-100" : "absolute bottom-3 left-3 z-10 rounded-lg bg-blue-600 px-3 py-1 text-sm text-white"} ${className}`}>
         <summary className={`list-none text-center font-semibold [&::-webkit-details-marker]:hidden ${inline ? "cursor-default" : "cursor-pointer"}`}>{classes.length > 0 ? "Classes" : ""}</summary>
@@ -25,6 +26,7 @@ export const ClassSelector = ({
                         className={className}
                         checked={selectedClasses.includes(className)}
                         count={counts[className] ?? 0}
+                        showCount={showCounts}
                         colors={getAnnotationColor(className)}
                         onChange={() => onToggle(className)}
                     />

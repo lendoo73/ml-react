@@ -84,6 +84,19 @@ export const navigation = [
                     ],
                 },
                 {
+                    id: "semantic_segmentation",
+                    name: "Semantic Segmentation",
+                    items: [
+                        {
+                            id: "semantic-segmentation-yolo26",
+                            name: "YOLO26 Semantic Segmentation",
+                            iconKey: "yolo26",
+                            iconSrc: "/logos/yolo26-logo.svg",
+                            activeIconSrc: "/logos/yolo26-logo-active.svg",
+                        },
+                    ],
+                },
+                {
                     id: "pose",
                     name: "Pose Estimation",
                     items: [

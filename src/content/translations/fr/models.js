@@ -451,6 +451,101 @@ export const models = {
             predictionLabel: "Instances détectées",
             classes: ["personne", "bicyclette", "voiture", "moto", "avion", "bus", "train", "camion", "bateau", "oiseau", "chat", "chien", "cheval", "mouton", "vache", "éléphant", "ours", "zèbre", "girafe", "sac à dos", "parapluie", "sac à main", "cravate", "valise", "bouteille", "chaise", "canapé", "plante en pot", "lit", "table à manger", "télévision", "ordinateur portable", "souris", "clavier", "téléphone portable", "livre", "horloge", "vase", "ciseaux", "ours en peluche", "brosse à dents"],
         },
+        "semantic-segmentation-yolo26": {
+            name: "Segmentation sémantique YOLO26",
+            hero: {
+                imageAlt: "Superposition de la carte sémantique YOLO26 sur un carrefour urbain fréquenté",
+                imageLinkLabel: "Ouvrir l’image d’exemple Pexels",
+                badge: "Modèle officiel Ultralytics",
+                title: "Segmentation sémantique YOLO26",
+                description: "Attribue une classe à chaque pixel d’une scène et regroupe les régions comme les routes, les bâtiments et les personnes. Contrairement à la segmentation d’instances, les objets individuels d’une même classe ne sont pas séparés.",
+            },
+            links: [
+                { id: "docs", label: "Documentation Ultralytics sur la segmentation sémantique" },
+                { id: "cityscapes", label: "Classes du jeu de données Cityscapes" },
+                { id: "ade20k", label: "Classes du jeu de données ADE20K" },
+            ],
+            info: {
+                title: "À propos de la segmentation sémantique YOLO26",
+                description: "Le modèle prédit une carte dense de classes : chaque pixel reçoit une classe sémantique. Les pixels d’une même classe sont regroupés ; deux voitures n’obtiennent donc pas d’identifiants d’instance distincts comme en segmentation d’instances.",
+                classesTitle: "Classes du jeu de données sélectionné",
+            },
+            datasetSelector: {
+                label: "Sélectionner un jeu de données et un modèle",
+                cityscapes: "Cityscapes (19 classes)",
+                ade20k: "ADE20K (150 classes)",
+            },
+            classMapLabels: {
+                selectAll: "Tout sélectionner",
+                clearAll: "Tout effacer",
+                noClasses: "Aucune classe sémantique détectée pour le moment.",
+            },
+            classBrowser: {
+                noMatches: "Aucune classe correspondante.",
+                quickPreviewTitle: "Prédiction rapide",
+                quickPredictionLoading: "Recherche sur Pexels et lancement de la prédiction sémantique…",
+                quickPredictionError: "Impossible de charger une prédiction sémantique pour cette classe.",
+            },
+            mode: {
+                image: {
+                    name: "Image",
+                    subheader: "Segmenter sémantiquement une image",
+                    uploadLabel: "Importer une image pour la segmentation sémantique",
+                    chooseFile: "Choisir une image",
+                    description: "Importez une image ou saisissez une URL publique pour afficher sa carte de classes au niveau du pixel.",
+                },
+                video: {
+                    name: "Vidéo",
+                    subheader: "Segmenter sémantiquement une vidéo",
+                    uploadLabel: "Importer une vidéo pour la segmentation sémantique",
+                    chooseVideo: "Choisir un fichier vidéo",
+                    description: "Traitez une vidéo et examinez la carte sémantique image par image.",
+                },
+                webcam: {
+                    name: "Webcam",
+                    subheader: "Segmenter sémantiquement depuis la webcam",
+                    description: "Envoyez des images de la webcam pour afficher une carte sémantique au niveau du pixel.",
+                },
+            },
+            urlInput: {
+                label: "Saisir l’URL de l’image",
+                placeholder: "Saisir une URL d’image…",
+                buttonText: "Lancer la segmentation sémantique",
+            },
+            videoUrlInput: {
+                label: "Saisir l’URL de la vidéo",
+                placeholder: "Saisir une URL vidéo…",
+                buttonText: "Lancer la segmentation sémantique de la vidéo",
+            },
+            samples: {
+                imageLabel: "Rechercher une image d’exemple sur Pexels",
+                imageLoadingLabel: "Recherche d’une image d’exemple sur Pexels…",
+                videoLabel: "Rechercher une vidéo d’exemple sur Pexels",
+                videoHint: "Rechercher une vidéo urbaine d’exemple sur Pexels.",
+            },
+            imageResult: {
+                alt: "Image source avec superposition de la carte sémantique",
+                semanticClasses: "Classes sémantiques",
+                showOverlay: "Afficher la superposition sémantique",
+                maskVisibility: "Visibilité du masque",
+                annotationOptions: "Options d’annotation",
+                overlayOpacity: "Opacité du masque",
+            },
+            videoLabels: {
+                hideOverlay: "Masquer la superposition sémantique",
+                showOverlay: "Afficher la superposition sémantique",
+            },
+            webcamLabels: {
+                starting: "Connexion à la webcam…",
+                start: "Démarrer la webcam",
+                stop: "Arrêter la webcam",
+            },
+            errors: {
+                invalidResponse: "L’API a renvoyé une carte de classes sémantique invalide.",
+                cameraUnavailable: "Ce navigateur ne prend pas en charge l’accès à la webcam.",
+                webcamConnection: "Impossible de se connecter au service de segmentation sémantique par webcam.",
+            },
+        },
         "instance-segmentation-brain-tumor": {
             name: "Segmentation d’instances de tumeurs cérébrales",
             hero: {

@@ -4,7 +4,7 @@ import { useLanguage } from "../../context/useLanguage.js";
 import { appendQueryParams } from "../../utils/appendQueryParams.js";
 
 
-export const FileUploader = ({label, buttonText, accept, endpoint, onResult, file, onFileSelect, onLoadingChange, disabled = false, fieldName = "image", queryParams = {}}) => {
+export const FileUploader = ({label, buttonText, accept, endpoint, onResult, file, onFileSelect, onLoadingChange, disabled = false, fieldName = "image", queryParams = {}, responseParser}) => {
     const [loading, setLoading] = useState(false);
     const { t } = useLanguage();
 
@@ -18,7 +18,7 @@ export const FileUploader = ({label, buttonText, accept, endpoint, onResult, fil
             try {
                 const requestUrl = new URL(endpoint, window.location.href);
                 appendQueryParams(requestUrl.searchParams, queryParams);
-                const result = await sendFileToAPI(selectedFile, requestUrl, fieldName);
+                const result = await sendFileToAPI(selectedFile, requestUrl, fieldName, responseParser);
                 onResult(result, selectedFile);
             } catch (err) {
                 console.error(err);

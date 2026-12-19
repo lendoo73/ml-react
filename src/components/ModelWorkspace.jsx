@@ -27,6 +27,7 @@ import { BrainTumorInstanceSegmentation } from "../features/instance_segmentatio
 import { PotholeInstanceSegmentation } from "../features/instance_segmentation/pages/pothole/PotholeInstanceSegmentation.jsx";
 import { Yolo26InstanceSegmentation } from "../features/instance_segmentation/pages/yolo26/Yolo26InstanceSegmentation.jsx";
 import { useInstanceSegmentationClassPreview } from "../features/instance_segmentation/hooks/useInstanceSegmentationClassPreview.js";
+import { Yolo26SemanticSegmentation } from "../features/semantic_segmentation/pages/yolo26/Yolo26SemanticSegmentation.jsx";
 import { getRandomImageUrl } from "../services/mediaService.js";
 import { KnifeAttackDetection } from "../features/multi_model/pages/knife_attack/KnifeAttackDetection.jsx";
 
@@ -240,6 +241,10 @@ const ModelWorkspaceContent = ({ model }) => {
 
     if (model.id === "instance-segmentation-yolo26") {
         return <Yolo26InstanceSegmentation model={model} />;
+    }
+
+    if (model.id === "semantic-segmentation-yolo26") {
+        return <Yolo26SemanticSegmentation model={model} />;
     }
 
     if (model.id === "instance-segmentation-brain-tumor") {

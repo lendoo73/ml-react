@@ -485,6 +485,101 @@ export const models = {
             },
             predictionLabel: "Detected instances",
         },
+        "semantic-segmentation-yolo26": {
+            name: "YOLO26 semantic segmentation",
+            hero: {
+                imageAlt: "YOLO26 semantic class-map overlay on a crowded city crossing",
+                imageLinkLabel: "Open the Pexels sample image",
+                badge: "Ultralytics official model",
+                title: "YOLO26 semantic segmentation",
+                description: "Assigns a class to every pixel in a scene, grouping regions such as road, buildings, and people. Unlike instance segmentation, it does not separate individual objects of the same class.",
+            },
+            links: [
+                { id: "docs", label: "Ultralytics semantic segmentation documentation" },
+                { id: "cityscapes", label: "Cityscapes dataset classes" },
+                { id: "ade20k", label: "ADE20K dataset classes" },
+            ],
+            info: {
+                title: "About YOLO26 semantic segmentation",
+                description: "The model predicts a dense class map: each pixel is assigned a semantic class. Pixels belonging to the same class are grouped together, so two cars are not given separate instance identities as they would be in instance segmentation.",
+                classesTitle: "Classes in the selected dataset",
+            },
+            datasetSelector: {
+                label: "Select a dataset and model",
+                cityscapes: "Cityscapes (19 classes)",
+                ade20k: "ADE20K (150 classes)",
+            },
+            classMapLabels: {
+                selectAll: "Select all",
+                clearAll: "Clear all",
+                noClasses: "No semantic classes detected yet.",
+            },
+            classBrowser: {
+                noMatches: "No matching classes.",
+                quickPreviewTitle: "Quick prediction",
+                quickPredictionLoading: "Searching Pexels and running the semantic prediction...",
+                quickPredictionError: "Unable to load a semantic prediction for this class.",
+            },
+            mode: {
+                image: {
+                    name: "Image",
+                    subheader: "Run semantic segmentation on an image",
+                    uploadLabel: "Upload an image for semantic segmentation",
+                    chooseFile: "Choose image",
+                    description: "Upload an image or enter a public image URL to view its pixel-level class map.",
+                },
+                video: {
+                    name: "Video",
+                    subheader: "Run semantic segmentation on a video",
+                    uploadLabel: "Upload a video for semantic segmentation",
+                    chooseVideo: "Choose video file",
+                    description: "Process a video and review the semantic class map frame by frame.",
+                },
+                webcam: {
+                    name: "Webcam",
+                    subheader: "Run semantic segmentation from your webcam",
+                    description: "Send live webcam frames to view a pixel-level semantic class map.",
+                },
+            },
+            urlInput: {
+                label: "Enter image URL",
+                placeholder: "Enter image URL...",
+                buttonText: "Run semantic segmentation",
+            },
+            videoUrlInput: {
+                label: "Enter video URL",
+                placeholder: "Enter video URL...",
+                buttonText: "Run semantic segmentation on video URL",
+            },
+            samples: {
+                imageLabel: "Find a sample image on Pexels",
+                imageLoadingLabel: "Searching Pexels for a sample image...",
+                videoLabel: "Find a sample video on Pexels",
+                videoHint: "Search Pexels for a sample urban video.",
+            },
+            imageResult: {
+                alt: "Source image with semantic class-map overlay",
+                semanticClasses: "Semantic classes",
+                showOverlay: "Show semantic overlay",
+                maskVisibility: "Mask visibility",
+                annotationOptions: "Annotation options",
+                overlayOpacity: "Mask opacity",
+            },
+            videoLabels: {
+                hideOverlay: "Hide semantic overlay",
+                showOverlay: "Show semantic overlay",
+            },
+            webcamLabels: {
+                starting: "Connecting to webcam...",
+                start: "Start webcam",
+                stop: "Stop webcam",
+            },
+            errors: {
+                invalidResponse: "The API returned an invalid semantic class map.",
+                cameraUnavailable: "This browser does not support webcam access.",
+                webcamConnection: "Unable to connect to the semantic segmentation webcam service.",
+            },
+        },
         "instance-segmentation-brain-tumor": {
             name: "Brain tumor instance segmentation",
             hero: {

@@ -50,9 +50,16 @@ const makeTimestampIndex = (frames) => {
     };
 };
 
+const getFrameSegmentations = (frame) => frame?.segmentations ?? frame?.instance_segmentations ?? [];
+
+const getFramePredictions = (frame) => [
+    ...(frame?.detections ?? []),
+    ...getFrameSegmentations(frame),
+];
+
 const getPredictionClasses = (frames) => [...new Set(
     (Array.isArray(frames) ? frames : [])
-        .flatMap((frame) => frame?.detections ?? frame?.segmentations ?? [])
+        .flatMap(getFramePredictions)
         .map((item) => item.class_name)
         .filter(Boolean)
 )];
@@ -81,7 +88,7 @@ const getDetectionCenter = (detection) => {
     return null;
 };
 
-export const PredictVideo = ({ model, supportsTracking = true, showHeader = true, showApiResponse = true, onResponseChange, onTrackingChange, randomVideoSearchTerms, randomVideoLabel, randomVideoHint, transformResult, drawCustomOverlay, renderSplitterOverlay, renderControlsPanel, onSplitterPointerMove, onSplitterPointerUp, onSplitterPointerCancel, defaultShowLabels = true, defaultShowConfidence = true }) => {
+export const PredictVideo = ({ model, supportsTracking = true, supportsConfidence = true, showDefaultAnnotationOptions = true, annotationToggleLabels, showHeader = true, showApiResponse = true, showClassCounts = true, onResponseChange, onTrackingChange, randomVideoSearchTerms, randomVideoLabel, randomVideoHint, transformResult, drawCustomOverlay, renderSplitterOverlay, renderControlsPanel, onSplitterPointerMove, onSplitterPointerUp, onSplitterPointerCancel, defaultShowLabels = true, defaultShowConfidence = true, responseParser }) => {
     const { t } = useLanguage();
     const isInstanceSegmentation = model.resultType === "instance-segmentation"
         || model.id === "instance-segmentation-yolo26";
@@ -163,6 +170,16 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
     };
 
     const handleVideoResult = (result, trackingEnabled = tracking) => {
+        if (result instanceof Blob) {
+            if (videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl);
+            setRawPredictions(null);
+            setPredictions(null);
+            setCurrentFrame(null);
+            setVideoFile(null);
+            setVideoSourceUrl("");
+            setVideoUrl(URL.createObjectURL(result));
+            return;
+        }
         const frames = Array.isArray(result) ? result : null;
         const processedFrames = prepareFrames(result, trackingEnabled);
         selectedFrameIndexRef.current = 0;
@@ -179,6 +196,17 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
     };
 
     const handleVideoUrlResult = (result, sourceUrl, trackingEnabled = tracking) => {
+        if (result instanceof Blob) {
+            if (videoUrl.startsWith("blob:")) URL.revokeObjectURL(videoUrl);
+            setRawPredictions(null);
+            setPredictions(null);
+            setCurrentFrame(null);
+            setVideoFile(null);
+            setPlaybackError("");
+            setVideoSourceUrl(sourceUrl);
+            setVideoUrl(URL.createObjectURL(result));
+            return;
+        }
         const frames = Array.isArray(result) ? result : null;
         const processedFrames = prepareFrames(result, trackingEnabled);
         selectedFrameIndexRef.current = 0;
@@ -272,7 +300,7 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
         const params = appendQueryParams(new URLSearchParams(), {
             ...model.queryParams,
             model: model.apiModel ?? (isInstanceSegmentation ? "yolo26x-seg" : "yolo26x"),
-            conf: String(nextThreshold),
+            ...(supportsConfidence ? { conf: String(nextThreshold) } : {}),
             ...(supportsTracking ? { tracking: String(trackingEnabled), tracker: selectedTracker } : {}),
         });
         const sourceUrl = videoSourceUrl || (!videoFile ? videoUrl : "");
@@ -321,13 +349,13 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
     const availableClasses = useMemo(() => (
         [...new Set(
             (predictions ?? [])
-                .flatMap((frame) => frame?.detections ?? frame?.segmentations ?? [])
+                .flatMap(getFramePredictions)
                 .map((item) => item.class_name)
                 .filter(Boolean)
         )]
     ), [predictions]);
     const classCounts = useMemo(() => (
-        (currentFrame?.detections ?? currentFrame?.segmentations ?? [])
+        getFramePredictions(currentFrame)
             .reduce((counts, item) => {
                 if (item.class_name) counts[item.class_name] = (counts[item.class_name] ?? 0) + 1;
                 return counts;
@@ -415,7 +443,7 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                 const detections = (frame?.detections ?? [])
                     .filter((detection) => selectedClasses.includes(detection.class_name))
                     .filter((detection) => (detection.confidence ?? 0) >= confidenceThreshold);
-                const segmentations = (frame?.segmentations ?? [])
+                const segmentations = getFrameSegmentations(frame)
                     .filter((segmentation) => selectedClasses.includes(segmentation.class_name))
                     .filter((segmentation) => (segmentation.confidence ?? 0) >= confidenceThreshold);
 
@@ -423,14 +451,14 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                     const currentIndex = predictions.indexOf(frame);
                     const trails = new Map();
                     const activeTrackIds = new Set(
-                        [...(frame.detections ?? []), ...(frame.segmentations ?? [])]
+                        getFramePredictions(frame)
                             .filter((item) => item.track_id != null
                                 && selectedClasses.includes(item.class_name)
                                 && (item.confidence ?? 0) >= confidenceThreshold)
                             .map((item) => `${item.class_name}:${item.track_id}`)
                     );
                     predictions.slice(0, currentIndex + 1).forEach((pastFrame) => {
-                        [...(pastFrame?.detections ?? []), ...(pastFrame?.segmentations ?? [])].forEach((item) => {
+                        getFramePredictions(pastFrame).forEach((item) => {
                             if (item.track_id == null || !selectedClasses.includes(item.class_name)
                                 || (item.confidence ?? 0) < confidenceThreshold) return;
                             const center = getDetectionCenter(item);
@@ -558,7 +586,12 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
             }
 
             if (frameForOverlay) {
-                drawCustomOverlay?.(ctx, frameForOverlay, { width: v.videoWidth, height: v.videoHeight });
+                drawCustomOverlay?.(ctx, frameForOverlay, {
+                    width: v.videoWidth,
+                    height: v.videoHeight,
+                    showAnnotations: showBoxes,
+                    selectedClasses,
+                });
             }
         };
 
@@ -654,9 +687,10 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                     queryParams={{
                         ...model.queryParams,
                         model: model.apiModel ?? (isInstanceSegmentation ? "yolo26x-seg" : "yolo26x"),
-                        conf: String(confidenceThreshold),
+                        ...(supportsConfidence ? { conf: String(confidenceThreshold) } : {}),
                         ...(supportsTracking ? { tracking: String(tracking), tracker } : {}),
                     }}
+                    responseParser={responseParser}
                     onPredictionStart={() => {
                         setAnnotationSession((session) => session + 1);
                         setPredictions(null);
@@ -681,9 +715,10 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                             ...model.queryParams,
                             model: model.apiModel ?? (isInstanceSegmentation ? "yolo26x-seg" : "yolo26x"),
                             ...(isInstanceSegmentation || model.id === "yolo26-detect-official" ? { output: "json" } : {}),
-                            conf: String(confidenceThreshold),
+                            ...(supportsConfidence ? { conf: String(confidenceThreshold) } : {}),
                             ...(supportsTracking ? { tracking: String(tracking), tracker } : {}),
                         }}
+                        responseParser={responseParser}
                         inputId={`${model.id}-video-url`}
                         disabled={isPredicting}
                         onLoadingChange={setIsPredicting}
@@ -774,14 +809,19 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                                     {isFullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
                                 </button>
                                 <button type="button" onClick={() => setShowBoxes((visible) => !visible)} className="cursor-pointer rounded-lg bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700">
-                                    {showBoxes ? t("ui.hideBoxes") : t("ui.showBoxes")}
+                                    {showBoxes
+                                        ? annotationToggleLabels?.hide ?? t("ui.hideBoxes")
+                                        : annotationToggleLabels?.show ?? t("ui.showBoxes")}
                                 </button>
                             </div>
                             {renderControlsPanel?.(currentFrame)}
                             {playbackError ? <p className="text-sm text-red-600 dark:text-red-400" role="alert">{playbackError}</p> : null}
-                            <ConfidenceThresholdControl value={confidenceThreshold} onChange={handleConfidenceThresholdChange} />
-                            {confidenceError ? <p className="text-sm text-red-600 dark:text-red-400" role="alert">{confidenceError}</p> : null}
-                            {availableClasses.length > 0 ? <ClassSelector inline classes={availableClasses} selectedClasses={selectedClasses} counts={classCounts} onSelectAll={() => setSelectedClasses(availableClasses)} onClearAll={() => setSelectedClasses([])} onToggle={(className) => setSelectedClasses((current) => current.includes(className) ? current.filter((item) => item !== className) : [...current, className])} /> : null}
+                            {supportsConfidence ? (
+                                <ConfidenceThresholdControl value={confidenceThreshold} onChange={handleConfidenceThresholdChange} />
+                            ) : null}
+                            {supportsConfidence && confidenceError ? <p className="text-sm text-red-600 dark:text-red-400" role="alert">{confidenceError}</p> : null}
+                            {availableClasses.length > 0 ? <ClassSelector inline classes={availableClasses} selectedClasses={selectedClasses} counts={classCounts} showCounts={showClassCounts} onSelectAll={() => setSelectedClasses(availableClasses)} onClearAll={() => setSelectedClasses([])} onToggle={(className) => setSelectedClasses((current) => current.includes(className) ? current.filter((item) => item !== className) : [...current, className])} /> : null}
+                            {showDefaultAnnotationOptions ? (
                             <div className="rounded-lg border border-gray-700 bg-gray-800 p-3 text-gray-100">
                                 <p className="mb-2 border-b border-gray-700 pb-2 text-center text-sm font-semibold">{t("image.annotationOptions")}</p>
                                 <Checkbox checked={showLabels} onChange={(event) => setShowLabels(event.target.checked)} className="mb-2 text-xs"><span>{t("image.labels")}</span></Checkbox>
@@ -795,6 +835,7 @@ export const PredictVideo = ({ model, supportsTracking = true, showHeader = true
                                 {tracking ? <Checkbox checked={showTrajectory} onChange={(event) => setShowTrajectory(event.target.checked)} className="mt-2 text-xs"><span>{t("ui.trajectory")}</span></Checkbox> : null}
                                 <AnnotationSizeControl value={annotationSize} onChange={setAnnotationSize} />
                             </div>
+                            ) : null}
                             {isInstanceSegmentation ? (
                                 <div className="rounded-lg border border-gray-700 bg-gray-800 p-3 text-gray-100">
                                     <p className="mb-2 border-b border-gray-700 pb-2 text-center text-sm font-semibold">Annotation options</p>

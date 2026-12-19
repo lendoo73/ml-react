@@ -29,6 +29,7 @@ export const UrlInput = ({
     onProgressChange,
     validateUrl,
     loadingLabel = "Loading...",
+    responseParser,
 }) => {
     const { t } = useLanguage();
     const [error, setError] = useState("");
@@ -81,12 +82,21 @@ export const UrlInput = ({
                 queryParams,
             );
             const res = await fetch(`${endpoint}?${params.toString()}`);
-            const responseText = await res.text();
             let data = {};
-            try {
-                data = responseText ? JSON.parse(responseText) : {};
-            } catch {
-                data = { detail: responseText };
+            if (responseParser && res.ok) {
+                data = await responseParser(res, {
+                    onProgress: (value) => {
+                        setProgress(value);
+                        onProgressChange?.(value);
+                    },
+                });
+            } else {
+                const responseText = await res.text();
+                try {
+                    data = responseText ? JSON.parse(responseText) : {};
+                } catch {
+                    data = { detail: responseText };
+                }
             }
 
             if (!res.ok) {
