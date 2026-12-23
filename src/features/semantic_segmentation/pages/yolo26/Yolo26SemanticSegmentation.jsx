@@ -14,6 +14,7 @@ import {
     createSemanticMaskCanvas,
     createSemanticMaskCanvasFromClassIds,
     getSemanticClassEntries,
+    getSemanticVideoClassColors,
 } from "../../utils/semanticSegmentationUtils.js";
 import { readSemanticClassMapVideoResponse } from "../../utils/readSemanticVideoOutput.js";
 
@@ -295,6 +296,7 @@ export const Yolo26SemanticSegmentation = ({ model }) => {
                     model={pageModel}
                     showApiResponse={false}
                     showClassCounts={false}
+                    getClassColors={getSemanticVideoClassColors}
                     supportsConfidence={false}
                     supportsTracking={false}
                     showDefaultAnnotationOptions={false}

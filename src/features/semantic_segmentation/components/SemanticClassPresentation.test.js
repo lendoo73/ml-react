@@ -11,6 +11,7 @@ const [
     webcamSource,
     controllerSource,
     webcamPredictorSource,
+    videoSource,
 ] = await Promise.all([
     readFile(new URL("./SemanticSegmentationImage.jsx", import.meta.url), "utf8"),
     readFile(new URL("../pages/yolo26/Yolo26SemanticSegmentation.jsx", import.meta.url), "utf8"),
@@ -20,6 +21,7 @@ const [
     readFile(new URL("./SemanticSegmentationWebcam.jsx", import.meta.url), "utf8"),
     readFile(new URL("../../../components/ui/PredictionController.jsx", import.meta.url), "utf8"),
     readFile(new URL("../../detection/components/WebcamPredictor.jsx", import.meta.url), "utf8"),
+    readFile(new URL("../../detection/components/PredictVideo.jsx", import.meta.url), "utf8"),
 ]);
 
 test("semantic class controller uses localized semantic labels without pixel counts", () => {
@@ -33,6 +35,12 @@ test("semantic video opts out of class counts while other models retain them by 
     assert.match(pageSource, /<PredictVideo[\s\S]*?showClassCounts=\{false\}/);
     assert.match(classSelectorSource, /showCounts = true/);
     assert.match(classSelectorSource, /showCount=\{showCounts\}/);
+});
+
+test("semantic video supplies mask colors to the shared class selector", () => {
+    assert.match(pageSource, /getClassColors=\{getSemanticVideoClassColors\}/);
+    assert.match(videoSource, /classColors=\{classColors\}/);
+    assert.match(classSelectorSource, /classColors\?\.get\(className\) \?\? getAnnotationColor\(className\)/);
 });
 
 test("semantic webcam reuses the shared footer after all controller sections", () => {

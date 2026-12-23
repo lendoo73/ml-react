@@ -4,13 +4,22 @@ import { useLanguage } from "../../context/useLanguage.js";
 import { appendQueryParams } from "../../utils/appendQueryParams.js";
 
 
-export const FileUploader = ({label, buttonText, accept, endpoint, onResult, file, onFileSelect, onLoadingChange, disabled = false, fieldName = "image", queryParams = {}, responseParser}) => {
+export const FileUploader = ({label, buttonText, accept, endpoint, onResult, file, onFileSelect, onLoadingChange, onError, validateFile, disabled = false, fieldName = "image", queryParams = {}, responseParser}) => {
     const [loading, setLoading] = useState(false);
     const { t } = useLanguage();
 
     const handleFileChange = async (e) => {
         const selectedFile = e.target.files[0];
+        if (!selectedFile) return;
+        const validationError = validateFile?.(selectedFile);
+        if (validationError) {
+            onError?.(validationError);
+            e.target.value = "";
+            return;
+        }
+        onError?.("");
         onFileSelect?.(selectedFile);
+        e.target.value = "";
 
         if (endpoint && onResult) {
             setLoading(true);
@@ -22,6 +31,7 @@ export const FileUploader = ({label, buttonText, accept, endpoint, onResult, fil
                 onResult(result, selectedFile);
             } catch (err) {
                 console.error(err);
+                onError?.(err.message);
             } finally {
                 setLoading(false);
                 onLoadingChange?.(false);

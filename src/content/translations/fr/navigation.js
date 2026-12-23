@@ -97,6 +97,17 @@ export const navigation = [
                     ],
                 },
                 {
+                    id: "depth_estimation",
+                    name: "Estimation de profondeur",
+                    items: [{
+                        id: "yolo26-depth-official",
+                        name: "Estimation de profondeur YOLO26",
+                        iconKey: "yolo26",
+                        iconSrc: "/logos/yolo26-logo.svg",
+                        activeIconSrc: "/logos/yolo26-logo-active.svg",
+                    }],
+                },
+                {
                     id: "pose",
                     name: "Estimation de pose",
                     items: [

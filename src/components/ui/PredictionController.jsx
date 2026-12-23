@@ -46,7 +46,7 @@ export const PredictionController = ({
                     {modelSections.map((section) => (
                         <section
                             key={section.id}
-                            className="rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-800"
+                            className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-900 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
                         >
                             <h3 className="mb-3 border-b border-gray-200 pb-2 text-center font-semibold dark:border-gray-700">
                                 {section.title}
@@ -65,7 +65,7 @@ export const PredictionController = ({
                         </section>
                     ))}
                     {annotationOptions.length || onAnnotationSizeChange ? (
-                        <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm shadow-sm dark:border-gray-700 dark:bg-gray-800">
+                        <section className="rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-900 shadow-sm dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
                             <h3 className="mb-3 border-b border-gray-200 pb-2 text-center font-semibold dark:border-gray-700">
                                 {t("image.annotationOptions")}
                             </h3>

@@ -15,6 +15,7 @@ export const VideoApiResponseCard = ({
     apiResponseTooltip,
     syncLabel,
     className = "",
+    renderFrame,
 }) => {
     const tooltipId = useId();
 
@@ -57,6 +58,7 @@ export const VideoApiResponseCard = ({
                 onSelectFrame={onSelectFrame}
                 syncEnabled={syncEnabled}
                 videoRef={videoRef}
+                renderFrame={renderFrame}
             />
         </ApiResponseCard>
     );

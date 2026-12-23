@@ -30,6 +30,7 @@ export const UrlInput = ({
     validateUrl,
     loadingLabel = "Loading...",
     responseParser,
+    networkErrorLabel,
 }) => {
     const { t } = useLanguage();
     const [error, setError] = useState("");
@@ -116,7 +117,9 @@ export const UrlInput = ({
             await onResult(result, urlToPredict);
         } catch (requestError) {
             console.error("Error predicting media URL:", requestError);
-            setError(requestError.message || t("ui.unableToProcessUrl"));
+            setError(requestError instanceof TypeError && networkErrorLabel
+                ? networkErrorLabel
+                : requestError.message || t("ui.unableToProcessUrl"));
         } finally {
             setLoading(false);
             onLoadingChange?.(false);

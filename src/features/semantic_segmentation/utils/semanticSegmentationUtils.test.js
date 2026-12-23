@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
     colorizeSemanticClassMap,
+    colorizeSemanticClassIds,
     getSemanticClassEntries,
+    getSemanticVideoClassColors,
     normalizeSemanticPrediction,
     semanticPredictionContainsClass,
 } from "./semanticSegmentationUtils.js";
@@ -13,6 +15,32 @@ test("normalizes the documented image response array and webcam response object"
     assert.equal(normalizeSemanticPrediction([prediction]), prediction);
     assert.equal(normalizeSemanticPrediction(prediction), prediction);
     assert.equal(normalizeSemanticPrediction([]), null);
+});
+
+test("video class selector colors match the mask for classes appearing in later frames", () => {
+    const frames = [
+        { class_ids: [0], class_names: { 0: "road", 15: "bus" } },
+        { class_ids: [0, 15], class_names: { 0: "road", 15: "bus" } },
+    ];
+    const colors = getSemanticVideoClassColors(frames);
+    for (const [id, name] of [[0, "road"], [15, "bus"]]) {
+        const pixels = colorizeSemanticClassIds(new Uint8Array([id]), 1, 1).pixels;
+        assert.equal(colors.get(name).color, `rgb(${Array.from(pixels.slice(0, 3)).join(",")})`);
+        assert.ok(colors.get(name).textColor);
+        assert.ok(colors.get(name).badgeColor);
+        assert.ok(colors.get(name).badgeTextColor);
+    }
+    assert.equal(getSemanticVideoClassColors(null).size, 0);
+
+    const alternateDataset = getSemanticVideoClassColors([
+        { class_ids: [80], class_names: { 80: "bus" } },
+    ]);
+    const alternatePixels = colorizeSemanticClassIds(new Uint8Array([80]), 1, 1).pixels;
+    assert.equal(
+        alternateDataset.get("bus").color,
+        `rgb(${Array.from(alternatePixels.slice(0, 3)).join(",")})`,
+    );
+    assert.notEqual(alternateDataset.get("bus").color, colors.get("bus").color);
 });
 
 test("colorizes class IDs consistently and leaves ignored pixels transparent", () => {

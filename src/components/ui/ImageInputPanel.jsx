@@ -26,6 +26,10 @@ export const ImageInputPanel = ({
     onRandomClassChange,
     loadingLabel,
     responseParser,
+    onError,
+    validateFile,
+    validateUrl,
+    networkErrorLabel,
 }) => {
     const [isFileLoading, setIsFileLoading] = useState(false);
     const [isUrlLoading, setIsUrlLoading] = useState(false);
@@ -56,6 +60,8 @@ export const ImageInputPanel = ({
                 }}
                 onLoadingChange={setIsFileLoading}
                 onResult={onResult}
+                onError={onError}
+                validateFile={validateFile}
                 disabled={isUrlLoading}
             />
             <UrlInput
@@ -69,6 +75,8 @@ export const ImageInputPanel = ({
                 queryParamName={queryParamName ?? model?.queryParamName ?? "img_url"}
                 queryParams={queryParams ?? model?.urlQueryParams ?? {}}
                 responseParser={responseParser}
+                validateUrl={validateUrl}
+                networkErrorLabel={networkErrorLabel}
                 inputId={`${model?.id ?? "model"}-image-url`}
                 onResult={onResult}
                 onLoadingChange={setIsUrlLoading}

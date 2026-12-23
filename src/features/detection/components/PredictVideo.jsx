@@ -88,7 +88,7 @@ const getDetectionCenter = (detection) => {
     return null;
 };
 
-export const PredictVideo = ({ model, supportsTracking = true, supportsConfidence = true, showDefaultAnnotationOptions = true, annotationToggleLabels, showHeader = true, showApiResponse = true, showClassCounts = true, onResponseChange, onTrackingChange, randomVideoSearchTerms, randomVideoLabel, randomVideoHint, transformResult, drawCustomOverlay, renderSplitterOverlay, renderControlsPanel, onSplitterPointerMove, onSplitterPointerUp, onSplitterPointerCancel, defaultShowLabels = true, defaultShowConfidence = true, responseParser }) => {
+export const PredictVideo = ({ model, supportsTracking = true, supportsConfidence = true, showDefaultAnnotationOptions = true, annotationToggleLabels, showHeader = true, showApiResponse = true, showClassCounts = true, getClassColors, onResponseChange, onTrackingChange, randomVideoSearchTerms, randomVideoLabel, randomVideoHint, transformResult, drawCustomOverlay, renderSplitterOverlay, renderControlsPanel, onSplitterPointerMove, onSplitterPointerUp, onSplitterPointerCancel, defaultShowLabels = true, defaultShowConfidence = true, responseParser }) => {
     const { t } = useLanguage();
     const isInstanceSegmentation = model.resultType === "instance-segmentation"
         || model.id === "instance-segmentation-yolo26";
@@ -136,6 +136,7 @@ export const PredictVideo = ({ model, supportsTracking = true, supportsConfidenc
     const mediaContainerRef = useRef(null);
 
     const getFrameByTime = useMemo(() => makeTimestampIndex(predictions), [predictions]);
+    const classColors = useMemo(() => getClassColors?.(predictions), [getClassColors, predictions]);
 
     const selectFrame = (frame, index, frames = predictions) => {
         selectedFrameIndexRef.current = index;
@@ -820,7 +821,7 @@ export const PredictVideo = ({ model, supportsTracking = true, supportsConfidenc
                                 <ConfidenceThresholdControl value={confidenceThreshold} onChange={handleConfidenceThresholdChange} />
                             ) : null}
                             {supportsConfidence && confidenceError ? <p className="text-sm text-red-600 dark:text-red-400" role="alert">{confidenceError}</p> : null}
-                            {availableClasses.length > 0 ? <ClassSelector inline classes={availableClasses} selectedClasses={selectedClasses} counts={classCounts} showCounts={showClassCounts} onSelectAll={() => setSelectedClasses(availableClasses)} onClearAll={() => setSelectedClasses([])} onToggle={(className) => setSelectedClasses((current) => current.includes(className) ? current.filter((item) => item !== className) : [...current, className])} /> : null}
+                            {availableClasses.length > 0 ? <ClassSelector inline classes={availableClasses} selectedClasses={selectedClasses} counts={classCounts} showCounts={showClassCounts} classColors={classColors} onSelectAll={() => setSelectedClasses(availableClasses)} onClearAll={() => setSelectedClasses([])} onToggle={(className) => setSelectedClasses((current) => current.includes(className) ? current.filter((item) => item !== className) : [...current, className])} /> : null}
                             {showDefaultAnnotationOptions ? (
                             <div className="rounded-lg border border-gray-700 bg-gray-800 p-3 text-gray-100">
                                 <p className="mb-2 border-b border-gray-700 pb-2 text-center text-sm font-semibold">{t("image.annotationOptions")}</p>

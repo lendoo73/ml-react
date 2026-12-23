@@ -50,7 +50,7 @@ const getRandomMediaUrl = async (model, mediaType, searchTerms) => {
         }
 
         const mediaUrl = data.items?.[0]?.source_url;
-        if (mediaUrl) return { url: mediaUrl, query: className };
+        if (mediaUrl) return { url: mediaUrl, previewUrl: data.items[0].preview_url, query: className };
     }
 
     throw new Error(`No ${mediaType.slice(0, -1)} was found for the class "${lastQuery}".`);

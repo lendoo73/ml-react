@@ -1,3 +1,5 @@
+import { getContrastColor } from "../../../utils/getAnnotationColor.js";
+
 const IGNORE_CLASS_ID = 255;
 
 const getClassColor = (classId) => {
@@ -165,6 +167,30 @@ export const getSemanticClassEntriesFromIds = (classIds, classNames = {}, fallba
             color: getClassColor(id),
         }))
 );
+
+/**
+ * Builds selector colors from the same class IDs used to color video masks.
+ *
+ * @param {Array<Object>|null} frames - Semantic video frames.
+ * @returns {Map<string, Object>} Class names mapped to selector colors.
+ * @example getSemanticVideoClassColors([{ class_ids: [15], class_names: { 15: "bus" } }])
+ */
+export const getSemanticVideoClassColors = (frames) => {
+    const colors = new Map();
+    for (const frame of frames ?? []) {
+        for (const entry of getSemanticClassEntriesFromIds(frame.class_ids, frame.class_names)) {
+            if (colors.has(entry.name)) continue;
+            const badge = entry.color.map((channel) => Math.round(channel * 0.6));
+            colors.set(entry.name, {
+                color: `rgb(${entry.color.join(",")})`,
+                textColor: getContrastColor(entry.color),
+                badgeColor: `rgb(${badge.join(",")})`,
+                badgeTextColor: getContrastColor(badge),
+            });
+        }
+    }
+    return colors;
+};
 
 const normalizeClassName = (className) => String(className ?? "")
     .toLowerCase()

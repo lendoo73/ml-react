@@ -27,7 +27,7 @@ const scrollFrameIntoView = (element, duration = SCROLL_DURATION_MS) => {
     requestAnimationFrame(animate);
 };
 
-export const VideoFrameResponse = ({ frames, currentFrame, onSelectFrame, syncEnabled, videoRef }) => {
+export const VideoFrameResponse = ({ frames, currentFrame, onSelectFrame, syncEnabled, videoRef, renderFrame }) => {
     const frameRefs = useRef(new Map());
     const [playbackFrame, setPlaybackFrame] = useState(null);
 
@@ -92,7 +92,7 @@ export const VideoFrameResponse = ({ frames, currentFrame, onSelectFrame, syncEn
                         : "border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 dark:border-gray-700 dark:hover:bg-gray-700"
                 }`}
             >
-                <pre className="whitespace-pre-wrap break-words">{JSON.stringify(frame, null, 4)}</pre>
+                {renderFrame ? renderFrame(frame, index) : <pre className="whitespace-pre-wrap break-words">{JSON.stringify(frame, null, 4)}</pre>}
             </button>
         ))}
     </div>
