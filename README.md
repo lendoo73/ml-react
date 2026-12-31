@@ -1,1 +1,16 @@
 # Machine Learning React front-end
+
+The face-swap example uses NASA portraits of
+[Ellen Ochoa](https://images.nasa.gov/details/jsc2014e037863) and
+[Christina Koch](https://images.nasa.gov/details/jsc2018e095073_alt).
+The result image was generated from those portraits with the local Qwen Image
+2.1 GGUF Q3 K XL face-swap model; it is a manipulated image.
+
+The face-swap workspace accepts a portrait plus an image or video upload.
+Image swapping offers the backend's image models; video swapping uses the local
+FaceFusion model and displays the completed video for playback and download.
+
+Face-swap requests use the shared processing overlay. Approximate remaining time
+uses the last five successful request durations in localStorage, separately for
+each backend URL, model and media type. This is not model progress; media size,
+startup and server load can vary, and no estimate is shown without history.

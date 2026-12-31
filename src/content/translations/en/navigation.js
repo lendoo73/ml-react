@@ -158,4 +158,10 @@ export const navigation = [
                 },
             ],
         },
+        {
+            id: "face-swapping",
+            name: "Face & Body Swapping",
+            iconKey: "faceSwap",
+            items: [{ id: "face-swap-image", name: "Face Swapping", iconKey: "faceSwap" }],
+        },
 ];

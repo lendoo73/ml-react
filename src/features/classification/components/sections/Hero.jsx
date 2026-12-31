@@ -8,6 +8,7 @@ export const Hero = ({
     imageAlt,
     imageHref,
     imageLinkLabel,
+    images,
     links = [],
 }) => (
     <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-blue-900 to-cyan-700 px-8 py-10 text-white shadow-xl">
@@ -33,7 +34,16 @@ export const Hero = ({
                     </div>
                 ) : null}
             </div>
-            {image ? (
+            {images?.length ? (
+                <div className="grid w-full grid-cols-3 gap-3 self-center lg:w-1/2">
+                    {images.map(({ src, alt, label }) => (
+                        <figure key={src} className="min-w-0">
+                            <img src={src} alt={alt} className="aspect-[3/4] w-full rounded-xl border border-white/40 object-cover shadow-lg" />
+                            <figcaption className="mt-2 text-center text-sm text-slate-100">{label}</figcaption>
+                        </figure>
+                    ))}
+                </div>
+            ) : image ? (
                 <a
                     href={imageHref}
                     target="_blank"

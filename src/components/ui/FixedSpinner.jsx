@@ -1,6 +1,6 @@
 import React from "react";
 
-export const FixedSpinner = ({ loading, message = "please wait...", progress, className = "" }) => {
+export const FixedSpinner = ({ loading, message = "please wait...", progress, className = "", children }) => {
     if (!loading) return null;
 
     const hasProgress = Number.isFinite(progress);
@@ -19,7 +19,7 @@ export const FixedSpinner = ({ loading, message = "please wait...", progress, cl
             aria-live="polite"
             aria-busy="true"
         >
-            <div className="min-w-56 rounded-2xl border border-white/10 bg-slate-950/90 px-8 py-7 text-center text-white shadow-2xl">
+            <div className="min-w-56 max-w-full rounded-2xl border border-white/10 bg-slate-950/90 px-8 py-7 text-center text-white shadow-2xl">
                 <div
                     className="
                     relative mx-auto h-24 w-24 rounded-full p-[7px]
@@ -37,6 +37,7 @@ export const FixedSpinner = ({ loading, message = "please wait...", progress, cl
                 </div>
                 <div className={className}>
                     <h2 className="mt-6 font-semibold text-lg">{message}</h2>
+                    {children}
                 </div>
             </div>
         </div>

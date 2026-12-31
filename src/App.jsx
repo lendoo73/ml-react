@@ -34,7 +34,7 @@ export const App = () => {
                     aria-label="Close navigation"
                 />
             ) : null}
-            <main className="min-h-screen flex-1 md:ml-72">
+            <main className="min-h-screen min-w-0 flex-1 md:ml-72">
                 <button
                     type="button"
                     onClick={() => setIsSidebarOpen((isOpen) => !isOpen)}

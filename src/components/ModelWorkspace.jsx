@@ -31,6 +31,7 @@ import { Yolo26SemanticSegmentation } from "../features/semantic_segmentation/pa
 import { getRandomImageUrl } from "../services/mediaService.js";
 import { KnifeAttackDetection } from "../features/multi_model/pages/knife_attack/KnifeAttackDetection.jsx";
 import { Yolo26DepthEstimation } from "../features/depth_estimation/pages/yolo26/Yolo26DepthEstimation.jsx";
+import { FaceSwap } from "../features/face_swap/pages/face_swap/FaceSwap.jsx";
 
 const TAB_ICONS = {
     image: ImageIcon,
@@ -56,6 +57,9 @@ const POSE_PREVIEW_SEARCH_TERMS = [
 ];
 
 export const ModelWorkspace = ({ model }) => {
+    if (model?.id === "face-swap-image") {
+        return <FaceSwap model={model} />;
+    }
     if (model?.id === "yolo26-depth-official") {
         return <Yolo26DepthEstimation model={model} />;
     }

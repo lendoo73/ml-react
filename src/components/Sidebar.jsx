@@ -12,6 +12,7 @@ import {
     CarFront,
     Stethoscope,
     CircleDot,
+    ScanFace,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useLanguage } from "../context/useLanguage.js";
@@ -29,7 +30,48 @@ const ICONS_BY_KEY = {
     car: CarFront,
     chestXray: Stethoscope,
     pothole: CircleDot,
+    faceSwap: ScanFace,
 };
+
+const SidebarItems = ({ items, activePageId, onSelect, onClose }) => (
+    <ul className="space-y-1">
+        {items.map((item) => {
+            const ItemIcon = ICONS_BY_KEY[item.iconKey];
+            const isActive = activePageId === item.id;
+
+            return (
+                <li key={item.id}>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            onSelect(item.id);
+                            onClose();
+                        }}
+                        className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
+                            isActive
+                                ? "bg-blue-600 text-white shadow-sm"
+                                : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
+                        }`}
+                    >
+                        {item.iconSrc ? (
+                            <span className="flex h-5 w-10 shrink-0 items-center">
+                                <img
+                                    src={isActive ? (item.activeIconSrc ?? item.iconSrc) : item.iconSrc}
+                                    alt=""
+                                    className={`block h-5 ${item.iconKey === "yolo26" ? "w-10" : "w-5"} ${item.iconKey === "faceMask" ? "brightness-0 dark:invert" : ""} ${item.id === "knife-attack-detection" ? (isActive ? "brightness-0 invert" : "brightness-0 dark:invert") : ""}`}
+                                    aria-hidden="true"
+                                />
+                            </span>
+                        ) : ItemIcon ? (
+                            <ItemIcon className="h-4 w-4" aria-hidden="true" />
+                        ) : null}
+                        <span>{item.name}</span>
+                    </button>
+                </li>
+            );
+        })}
+    </ul>
+);
 
 export const Sidebar = ({ activePageId, onSelect, isOpen, onClose }) => {
     const { t } = useLanguage();
@@ -48,7 +90,7 @@ export const Sidebar = ({ activePageId, onSelect, isOpen, onClose }) => {
 
     const toggleSection = (sectionId) => {
         const targetSection = menus
-            .flatMap((menu) => menu.sections)
+            .flatMap((menu) => menu.sections ?? [])
             .find((section) => sectionId.endsWith(`-${section.id}`));
         const isOpen = openSectionIds.includes(sectionId);
 
@@ -93,7 +135,8 @@ export const Sidebar = ({ activePageId, onSelect, isOpen, onClose }) => {
 
                                 {isOpen ? (
                                     <div className="mt-2 space-y-4 rounded-lg border border-gray-200 bg-gray-100/80 p-2 shadow-inner dark:border-gray-800 dark:bg-gray-950/50">
-                                        {menu.sections.map((section) => (
+                                        {menu.items ? <SidebarItems items={menu.items} activePageId={activePageId} onSelect={onSelect} onClose={onClose} /> : null}
+                                        {(menu.sections ?? []).map((section) => (
                                             <div key={section.id} className={`space-y-1 rounded-lg transition-colors ${openSectionIds.includes(`${menu.id}-${section.id}`)
                                                 ? "border border-blue-200 bg-white p-1.5 shadow-inner dark:border-blue-700 dark:bg-gray-800"
                                                 : ""
@@ -111,43 +154,9 @@ export const Sidebar = ({ activePageId, onSelect, isOpen, onClose }) => {
                                                         ? <ChevronDown className="h-3 w-3" aria-hidden="true" />
                                                         : <ChevronRight className="h-3 w-3" aria-hidden="true" />}
                                                 </button>
-                                                {openSectionIds.includes(`${menu.id}-${section.id}`) ? <ul className="space-y-1">
-                                                    {section.items.map((item) => {
-                                                        const ItemIcon = ICONS_BY_KEY[item.iconKey];
-                                                        const isActive = activePageId === item.id;
-
-                                                        return (
-                                                            <li key={item.id}>
-                                                                <button
-                                                                    type="button"
-                                                                    onClick={() => {
-                                                                        onSelect(item.id);
-                                                                        onClose();
-                                                                    }}
-                                                                    className={`flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm transition ${
-                                                                        isActive
-                                                                            ? "bg-blue-600 text-white shadow-sm"
-                                                                            : "text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700"
-                                                                    }`}
-                                                                >
-                                                                    {item.iconSrc ? (
-                                                                        <span className="flex h-5 w-10 shrink-0 items-center">
-                                                                            <img
-                                                                                src={isActive ? (item.activeIconSrc ?? item.iconSrc) : item.iconSrc}
-                                                                                alt=""
-                                                                                className={`block h-5 ${item.iconKey === "yolo26" ? "w-10" : "w-5"} ${item.iconKey === "faceMask" ? "brightness-0 dark:invert" : ""} ${item.id === "knife-attack-detection" ? (isActive ? "brightness-0 invert" : "brightness-0 dark:invert") : ""}`}
-                                                                                aria-hidden="true"
-                                                                            />
-                                                                        </span>
-                                                                    ) : ItemIcon ? (
-                                                                        <ItemIcon className="h-4 w-4" aria-hidden="true" />
-                                                                    ) : null}
-                                                                    <span>{item.name}</span>
-                                                                </button>
-                                                            </li>
-                                                        );
-                                                    })}
-                                                </ul> : null}
+                                                {openSectionIds.includes(`${menu.id}-${section.id}`) ? (
+                                                    <SidebarItems items={section.items} activePageId={activePageId} onSelect={onSelect} onClose={onClose} />
+                                                ) : null}
                                             </div>
                                         ))}
                                     </div>
