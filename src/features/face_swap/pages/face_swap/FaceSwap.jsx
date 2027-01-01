@@ -12,7 +12,10 @@ const INPUTS = {
     image: { endpoint: "/api/face_swap/predict/image", targetField: "target", mediaType: "image" },
     video: { endpoint: "/api/face_swap/predict/video", targetField: "target_video", mediaType: "video" },
 };
-const VIDEO_MODEL = "facefusion-3.9.2-local";
+const VIDEO_MODELS = [
+    { id: "facefusion-3.9.2-local", label: "faceFusion" },
+    { id: "minimax-h3-gguf-q4-k-m-local", label: "minimaxH3" },
+];
 const MODELS = [
     { id: "qwen-image-2.1-gguf-q3-k-xl-local", label: "qwenGguf" },
     { id: "qwen-image-2.1-huggingface-space", label: "qwenSpace" },
@@ -25,6 +28,7 @@ export const FaceSwap = ({ model }) => {
     const [target, setTarget] = useState(null);
     const [activeSourceId, setActiveSourceId] = useState("image");
     const [selectedModel, setSelectedModel] = useState(MODELS[0].id);
+    const [selectedVideoModel, setSelectedVideoModel] = useState(VIDEO_MODELS[0].id);
     const { resultUrl, error, setError, isLoading, progress, elapsedSeconds, estimatedSeconds, predict, reset } = useFaceSwap({
         invalidResponse: model.form.invalidResponse,
         networkError: model.form.networkError,
@@ -53,7 +57,7 @@ export const FaceSwap = ({ model }) => {
             setError(activeSourceId === "video" ? model.form.missingVideoFiles : model.form.missingFiles);
             return;
         }
-        void predict(source, target, activeSourceId === "video" ? VIDEO_MODEL : selectedModel, INPUTS[activeSourceId]);
+        void predict(source, target, activeSourceId === "video" ? selectedVideoModel : selectedModel, INPUTS[activeSourceId]);
     };
 
     return (
@@ -95,15 +99,22 @@ export const FaceSwap = ({ model }) => {
                         {activeSourceId === "video" ? model.form.videoModel : model.form.model}
                         <select
                             id="face-swap-model"
-                            value={activeSourceId === "video" ? VIDEO_MODEL : selectedModel}
-                            disabled={isLoading || activeSourceId === "video"}
-                            onChange={(event) => { setSelectedModel(event.target.value); reset(); }}
+                            value={activeSourceId === "video" ? selectedVideoModel : selectedModel}
+                            disabled={isLoading}
+                            onChange={(event) => {
+                                if (activeSourceId === "video") setSelectedVideoModel(event.target.value);
+                                else setSelectedModel(event.target.value);
+                                reset();
+                            }}
                             className="w-full min-w-0 cursor-pointer rounded-lg border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-gray-100"
                         >
-                            {(activeSourceId === "video" ? MODELS.filter((item) => item.id === VIDEO_MODEL) : MODELS)
+                            {(activeSourceId === "video" ? VIDEO_MODELS : MODELS)
                                 .map((item) => <option key={item.id} value={item.id}>{model.form.models[item.label]}</option>)}
                         </select>
                     </label>
+                    {activeSourceId === "video" && selectedVideoModel === "minimax-h3-gguf-q4-k-m-local" ? (
+                        <p className="max-w-md text-sm text-amber-700 dark:text-amber-300">{model.form.h3Warning}</p>
+                    ) : null}
                     {activeSourceId === "image" && selectedModel === "qwen-image-2.1-huggingface-space" ? (
                         <p className="max-w-md text-sm text-amber-700 dark:text-amber-300">{model.form.remoteWarning}</p>
                     ) : null}

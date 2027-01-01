@@ -7,8 +7,11 @@ The result image was generated from those portraits with the local Qwen Image
 2.1 GGUF Q3 K XL face-swap model; it is a manipulated image.
 
 The face-swap workspace accepts a portrait plus an image or video upload.
-Image swapping offers the backend's image models; video swapping uses the local
-FaceFusion model and displays the completed video for playback and download.
+Image swapping offers the backend's image models; video swapping offers local
+FaceFusion (the default) or experimental MiniMax H3 GGUF Q4 K M. Image and video
+selections are independent. H3 processes chunks below 15 seconds and joins them
+with the original audio; processing can be very slow and chunk seams may remain.
+The completed video is available for playback and download.
 
 Face-swap requests use the shared processing overlay. Approximate remaining time
 uses the last five successful request durations in localStorage, separately for
