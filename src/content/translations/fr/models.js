@@ -24,6 +24,7 @@ export const models = {
                 videoModel: "Modèle vidéo",
                 models: {
                     qwenGguf: "Qwen Image 2.1 GGUF Q3 K XL (local)",
+                    qwenEdit: "Qwen Image Edit 2509 GGUF Q4 K M (local)",
                     qwenSpace: "Qwen Image 2.1 (espace Hugging Face)",
                     faceFusion: "FaceFusion 3.9.2 (local)",
                 },

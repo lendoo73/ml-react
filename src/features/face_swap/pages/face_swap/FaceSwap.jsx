@@ -16,6 +16,7 @@ const VIDEO_MODEL = "facefusion-3.9.2-local";
 const MODELS = [
     { id: "qwen-image-2.1-gguf-q3-k-xl-local", label: "qwenGguf" },
     { id: "qwen-image-2.1-huggingface-space", label: "qwenSpace" },
+    { id: "qwen-image-edit-2509-gguf-q4-k-m-local", label: "qwenEdit" },
     { id: "facefusion-3.9.2-local", label: "faceFusion" },
 ];
 
