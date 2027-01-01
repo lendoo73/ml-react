@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { PredictionController } from "../../../components/ui/PredictionController.jsx";
 
-export const FaceSwapResult = ({ resultUrl, mediaType, labels }) => {
+export const FaceSwapResult = ({ resultUrl, mediaType, targetFilename, labels }) => {
+    const filename = targetFilename || "target";
+    const extensionIndex = filename.lastIndexOf(".");
+    const basename = extensionIndex > 0 ? filename.slice(0, extensionIndex) : filename;
+    const downloadFilename = `${basename}_swap.${mediaType === "video" ? "mp4" : "jpg"}`;
     const containerRef = useRef(null);
     const [isFullscreen, setIsFullscreen] = useState(false);
     const [error, setError] = useState("");
@@ -37,7 +41,7 @@ export const FaceSwapResult = ({ resultUrl, mediaType, labels }) => {
                     <img src={resultUrl} alt={labels.result} className={`${isFullscreen ? "h-full max-h-full" : "max-h-[70vh]"} w-full rounded-xl bg-black object-contain`} />
                 )}
                 controlsFooter={(
-                    <a href={resultUrl} download={mediaType === "video" ? "face-swap.mp4" : "face-swap.jpg"} className="inline-block cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                    <a href={resultUrl} download={downloadFilename} className="inline-block cursor-pointer rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
                         {labels.download}
                     </a>
                 )}

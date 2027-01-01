@@ -152,7 +152,7 @@ export const FaceSwap = ({ model }) => {
                     {error ? <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p> : null}
                 </div>
             </form>
-            {resultUrl ? <FaceSwapResult resultUrl={resultUrl} mediaType={activeSourceId} labels={model.form} /> : null}
+            {resultUrl ? <FaceSwapResult resultUrl={resultUrl} mediaType={activeSourceId} targetFilename={target?.name} labels={model.form} /> : null}
         </ClassificationPageLayout>
     );
 };
