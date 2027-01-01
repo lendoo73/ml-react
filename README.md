@@ -12,6 +12,9 @@ FaceFusion (the default) or experimental MiniMax H3 GGUF Q4 K M. Image and video
 selections are independent. H3 processes chunks below 15 seconds and joins them
 with the original audio; processing can be very slow and chunk seams may remain.
 The completed video is available for playback and download.
+Temporary video-progress stream disconnects reconnect to the same job automatically.
+If recovery takes more than two minutes, or the stream closes permanently, an
+error is shown. Reconnection never submits another prediction.
 
 Face-swap requests use the shared processing overlay. Approximate remaining time
 uses the last five successful request durations in localStorage, separately for

@@ -14,10 +14,17 @@ export const waitForVideoJob = (endpoint, jobId, onProgress = () => {}, signal) 
     }
     const eventSource = new EventSource(`${endpoint}/progress/${encodeURIComponent(jobId)}`);
     let settled = false;
+    let reconnectTimer;
+
+    const clearReconnectTimer = () => {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = undefined;
+    };
 
     const finish = (callback, value) => {
         if (settled) return;
         settled = true;
+        clearReconnectTimer();
         eventSource.close();
         signal?.removeEventListener("abort", onAbort);
         callback(value);
@@ -26,7 +33,10 @@ export const waitForVideoJob = (endpoint, jobId, onProgress = () => {}, signal) 
     const onAbort = () => finish(reject, new DOMException("Aborted", "AbortError"));
     signal?.addEventListener("abort", onAbort, { once: true });
 
+    eventSource.onopen = clearReconnectTimer;
     eventSource.onmessage = (event) => {
+        if (settled) return;
+        clearReconnectTimer();
         try {
             const payload = JSON.parse(event.data);
             onProgress(Number(payload.progress) || 0);
@@ -38,6 +48,14 @@ export const waitForVideoJob = (endpoint, jobId, onProgress = () => {}, signal) 
     };
 
     eventSource.onerror = () => {
-        finish(reject, new Error("The video prediction progress connection was lost."));
+        if (settled) return;
+        const connectionLost = () => finish(reject, new Error("The video prediction progress connection was lost."));
+        if (eventSource.readyState === EventSource.CLOSED) {
+            connectionLost();
+        } else if (reconnectTimer === undefined) {
+            // EventSource reconnects automatically to the existing job.
+            console.warn("Video progress disconnected; waiting for automatic reconnection.");
+            reconnectTimer = setTimeout(connectionLost, 120000);
+        }
     };
 });
